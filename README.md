@@ -16,27 +16,17 @@ python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda
 
 `torchac` builds a C++ extension on first import and needs a C++ compiler and Ninja. `nerfacc` and `imageio` are used by the renderer. The local release environment is PyTorch 2.9 with CUDA 12.6 on an RTX 4090; the supplied source package records Python 3.10, PyTorch 2.12, CUDA 13.0, and an H200. These are distinct environments, not a portability guarantee. Arithmetic decoding requires the encoder and decoder to compute identical probability tables; use the same GPU model and software environment for a run.
 
-If obtaining the bundled volume through Git, install Git LFS and run `git lfs pull` in the checkout. The local release includes the magnetic volume and a historical compressed example.
-
 ## Quick start
 
-Train a new magnetic model and reconstruct it:
+Set `--data` to your magnetic dataset path, then train a model and reconstruct it:
 
 ```bash
-python train.py --data data/magnetic_reconnection_512x512x512_float32.nc --save_dir runs/magnetic_new --entropy_lambda 0.005 --seed 42
+python train.py --data /path/to/magnetic_reconnection_512x512x512_float32.nc --save_dir runs/magnetic_new --entropy_lambda 0.005 --seed 42
 
-python decompress.py --save_dir runs/magnetic_new --data data/magnetic_reconnection_512x512x512_float32.nc --out runs/magnetic_new/reconstruction.raw
+python decompress.py --save_dir runs/magnetic_new --data /path/to/magnetic_reconnection_512x512x512_float32.nc --out runs/magnetic_new/reconstruction.raw
 ```
 
 `0.005` is a starting value for this dataset. Sweep `--entropy_lambda` to find the desired rate–distortion operating point; grid size and other training settings also affect the result. Training needs memory for the input volume, model, optimizer, and sampling buffers, so GPU requirements depend on volume size.
-
-To inspect the historical example without training:
-
-```bash
-python decompress.py --save_dir example_run --data data/magnetic_reconnection_512x512x512_float32.nc
-```
-
-The example predates the current defaults and coordinate fix. Its recorded metrics are described in [example_run/README.md](example_run/README.md); they are not a current paper table row or a newly reproduced result. Decoding an existing artifact on a different GPU/software stack can fail even when new models train successfully on that stack.
 
 ## Training settings
 
@@ -71,8 +61,6 @@ The reported model CR is `raw float32 bytes / (features.b bytes + rest.pt bytes)
 
 Training reports final PSNR on a fixed random voxel sample, normally 2 million voxels with evaluation seed 1234. The final evaluation rounds decoder weights through fp16 to match serialization; the no-entropy variant also rounds its grids through fp16. `decompress.py` evaluates the saved model on every voxel when `--data` is provided, so its full-volume PSNR can differ from the sampled value. Optional intermediate `--eval_every` evaluations use training precision. Historical artifacts may use other evaluation conventions. `--data` also supplies the original value range for legacy metadata that lacks it; new runs record that range in `metadata.json`.
 
-The `--no_entropy_model` ablation stores fp16 grids in `features_fp16.pt` instead of `features.b`. See the [scope notes](docs/reproducibility.md#experiment-coverage) before treating an ablation as a paper reproduction.
-
 ## Rendering
 
 By default (`--inr_mode mlp`), the renderer queries the INR after decoding all feature grids; it does not require a dense reconstructed volume. The optional `--inr_mode decoded` caches a full reconstructed volume for rendering. The magnetic preset uses a transfer-function domain of `0,1`:
@@ -80,12 +68,12 @@ By default (`--inr_mode mlp`), the renderer queries the INR after decoding all f
 ```bash
 python renderer.py --save_dir runs/magnetic_new --state magnetic_state.json --tf_range=0,1 --hw 1024,1024 --img_name magic.png
 
-python renderer.py --raw_data --data data/magnetic_reconnection_512x512x512_float32.nc --state magnetic_state.json --tf_range=0,1 --hw 1024,1024 --img_name gt.png
+python renderer.py --raw_data --data /path/to/magnetic_reconnection_512x512x512_float32.nc --state magnetic_state.json --tf_range=0,1 --hw 1024,1024 --img_name gt.png
 
 python renderer.py --save_dir runs/magnetic_new --state magnetic_state.json --tf_range=0,1 --hw 1024,1024 --orbit_views 180 --orbit_center volume --img_name magic.png
 ```
 
-Single images are written under `renders/`, and orbit images under `renders/views/`. Use `--spp` for samples per ray, `--shading` for shading, and `--ambient`, `--diffuse`, `--specular` for lighting overrides. Write negative transfer-function bounds as `--tf_range=-1,1` so the lower bound is not parsed as another option. Rendering the historical `example_run` has the same compatibility constraints as decoding it.
+Single images are written under `renders/`, and orbit images under `renders/views/`. Use `--spp` for samples per ray, `--shading` for shading, and `--ambient`, `--diffuse`, `--specular` for lighting overrides. Write negative transfer-function bounds as `--tf_range=-1,1` so the lower bound is not parsed as another option.
 
 ## Data and layout
 
@@ -97,11 +85,5 @@ magic/                     Feature grids, entropy model, codec, sampling, I/O
 renderer.py / inr_loader.py Direct neural volume rendering
 render_state.py             Rendering state support
 magnetic_state.json         Magnetic camera and transfer-function preset
-configs/paper_runs.sh       Configurable multi-seed experiment runner
-docs/reproducibility.md     Settings, provenance, and coverage
-data/                      Bundled magnetic volume
-example_run/               Historical magnetic artifact
 assets/                    Overview image
 ```
-
-Other paper volumes are not bundled. Dataset filenames and dimensions are listed in the [reproducibility notes](docs/reproducibility.md#datasets-and-starting-rate-weights).
