@@ -4,7 +4,7 @@ MAGIC compresses a 3D scalar volume into multi-resolution feature grids and a sm
 
 ![MAGIC overview](assets/overview.png)
 
-This release uses the paper's training defaults. Its experiment script supplies starting values of the rate weight; these have **not been recalibrated to reproduce the paper's table entries** after the configuration and coordinate fixes. See [reproducibility notes](docs/reproducibility.md) for settings, provenance, and remaining coverage, and the [local verification record](docs/verification.md) for checks performed on this release.
+This release uses the paper's training defaults. Its experiment script supplies starting values of the rate weight; these have **not been recalibrated to reproduce the paper's table entries** after the configuration and coordinate fixes.
 
 ## Installation
 
@@ -73,26 +73,6 @@ The reported model CR is `raw float32 bytes / (features.b bytes + rest.pt bytes)
 Training reports final PSNR on a fixed random voxel sample, normally 2 million voxels with evaluation seed 1234. The final evaluation rounds decoder weights through fp16 to match serialization; the no-entropy variant also rounds its grids through fp16. `decompress.py` evaluates the saved model on every voxel when `--data` is provided, so its full-volume PSNR can differ from the sampled value. Optional intermediate `--eval_every` evaluations use training precision. Historical artifacts may use other evaluation conventions. `--data` also supplies the original value range for legacy metadata that lacks it; new runs record that range in `metadata.json`.
 
 The `--no_entropy_model` ablation stores fp16 grids in `features_fp16.pt` instead of `features.b`. See the [scope notes](docs/reproducibility.md#experiment-coverage) before treating an ablation as a paper reproduction.
-
-## Running several seeds
-
-The script defaults to the bundled magnetic dataset and seeds `42,1,2,3,4`:
-
-```bash
-# Inspect commands without training or creating output directories.
-DRY_RUN=1 bash configs/paper_runs.sh
-
-# Run all five seeds for magnetic.
-bash configs/paper_runs.sh
-
-# Choose datasets, data location, seeds, device, and output root.
-DATA="/path/to/volumes" DATASETS="ionization supernova" SEEDS="42 1" DEVICE=cuda:0 RUNS=runs/comparison bash configs/paper_runs.sh
-
-# Override the rate weight and pass additional train.py arguments safely.
-DATASETS=magnetic LAMBDA=0.003 RUNS=runs/exploration bash configs/paper_runs.sh -- --iterations 1000
-```
-
-Each run gets a dataset/rate/seed directory and a log. Existing output directories are rejected. Asteroids requires an explicit `LAMBDA_ASTEROIDS` or `LAMBDA`: the source value `0.046` lies outside the paper's stated main-text range and is not silently substituted with another value. Run `bash configs/paper_runs.sh --help` for all options.
 
 ## Rendering
 
