@@ -1,0 +1,9 @@
+# Install a CUDA-enabled PyTorch build separately; see README.md.
+# These ranges are runtime requirements, not an exact reproduction lockfile.
+numpy>=1.23,<2.0
+torchac>=0.9.3
+ninja>=1.10
+netCDF4>=1.6
+# Rendering (renderer.py).
+nerfacc>=0.5
+imageio>=2.25
