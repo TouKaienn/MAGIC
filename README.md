@@ -4,7 +4,6 @@ MAGIC compresses a 3D scalar volume into multi-resolution feature grids and a sm
 
 ![MAGIC overview](assets/overview.png)
 
-This release uses the paper's training defaults. Its experiment script supplies starting values of the rate weight; these have **not been recalibrated to reproduce the paper's table entries** after the configuration and coordinate fixes.
 
 ## Installation
 
