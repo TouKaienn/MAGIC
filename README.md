@@ -63,14 +63,14 @@ Training reports final PSNR on a fixed random voxel sample, normally 2 million v
 
 ## Rendering
 
-By default (`--inr_mode mlp`), the renderer queries the INR after decoding all feature grids; it does not require a dense reconstructed volume. The optional `--inr_mode decoded` caches a full reconstructed volume for rendering. The magnetic preset uses a transfer-function domain of `0,1`:
+By default (`--inr_mode mlp`), the renderer queries the INR after decoding all feature grids; it does not require a dense reconstructed volume. The optional `--inr_mode decoded` caches a full reconstructed volume for rendering. The examples below use a transfer-function domain of `0,1`:
 
 ```bash
-python renderer.py --save_dir runs/magnetic_new --state magnetic_state.json --tf_range=0,1 --hw 1024,1024 --img_name magic.png
+python renderer.py --save_dir runs/magnetic_new --tf_range=0,1 --hw 1024,1024 --img_name magic.png
 
-python renderer.py --raw_data --data /path/to/magnetic_reconnection_512x512x512_float32.nc --state magnetic_state.json --tf_range=0,1 --hw 1024,1024 --img_name gt.png
+python renderer.py --raw_data --data /path/to/magnetic_reconnection_512x512x512_float32.nc --tf_range=0,1 --hw 1024,1024 --img_name gt.png
 
-python renderer.py --save_dir runs/magnetic_new --state magnetic_state.json --tf_range=0,1 --hw 1024,1024 --orbit_views 180 --orbit_center volume --img_name magic.png
+python renderer.py --save_dir runs/magnetic_new --tf_range=0,1 --hw 1024,1024 --orbit_views 180 --orbit_center volume --img_name magic.png
 ```
 
 Single images are written under `renders/`, and orbit images under `renders/views/`. Use `--spp` for samples per ray, `--shading` for shading, and `--ambient`, `--diffuse`, `--specular` for lighting overrides. Write negative transfer-function bounds as `--tf_range=-1,1` so the lower bound is not parsed as another option.
@@ -84,6 +84,5 @@ train.py / decompress.py    Compression and reconstruction
 magic/                     Feature grids, entropy model, codec, sampling, I/O
 renderer.py / inr_loader.py Direct neural volume rendering
 render_state.py             Rendering state support
-magnetic_state.json         Magnetic camera and transfer-function preset
 assets/                    Overview image
 ```
