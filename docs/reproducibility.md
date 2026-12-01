@@ -115,8 +115,6 @@ The supplied 2026-11-30 verification report records H200 checks of the compact i
 
 The source environment is recorded as Python 3.10 / PyTorch 2.12 / CUDA 13.0 / H200. The local release environment is PyTorch 2.9 / CUDA 12.6 / RTX 4090. Use matching hardware and software for encoding and decoding; neither source records nor local smoke checks establish cross-stack bitstream portability. Hardware must also accommodate the input volume and runtime buffers, not just the compressed representation.
 
-For a clean development environment, install `pytest` separately and run `python -m pytest`. On the local release machine, an unrelated installed `torchtyping` pytest plugin requires disabling automatic external-plugin loading: `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest`. This environment workaround is separate from the MAGIC dependencies and is not evidence that any full paper experiment has been rerun.
-
 ## Experiment coverage
 
 The release includes training, arithmetic coding, reconstruction, direct volume rendering, and configurable active-sampling/context/no-entropy variants. It does not include a complete benchmark harness for the paper's INR and conventional-compressor baselines, matched-CR/PSNR searches, LPIPS/CD evaluation, all rendering presets, or every ablation and RD point.

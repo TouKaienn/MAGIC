@@ -10,21 +10,10 @@ this update. The original archive has been retained separately.
 
 ## Automated checks
 
-Run from the repository root after installing the runtime dependencies and pytest:
+The test files are not included in this repository. The results below record
+the checks performed before their removal.
 
-```bash
-python -m pytest -q
-```
-
-The local environment also contains an unrelated `torchtyping` pytest plugin
-that is incompatible with its installed PyTorch. The verified command disables
-external plugin discovery without changing the environment:
-
-```bash
-PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q
-```
-
-All 39 tests passed in this environment. The tests exercise spatially corresponding context, legacy coordinate handling,
+All 39 tests passed in this environment. The tests exercised spatially corresponding context, legacy coordinate handling,
 real arithmetic-coding round trips, the sampling warmup and global uniform
 fraction, small-volume sampling with replacement, saved float16 precision,
 checkpoint validation, non-cubic volume coordinates, bounded reconstruction,
